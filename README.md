@@ -30,6 +30,7 @@ Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
 - [ ] **Team:** add 3 headshots and roles
 - [ ] **FAQ:** write precise answers (pilot length, ownership)
 - [ ] **Arabic font:** choose a replacement for Amiri
+- [ ] **Font hosting:** serve fonts from the site, not Google (visitor privacy)
 - [ ] **Arabic text:** get a Gulf Arabic proofread
 - [ ] **Security commitments:** confirm all 6 are true
 - [ ] **Privacy policy:** get a legal review, then remove the draft label and set the date
@@ -46,9 +47,8 @@ Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
 
 If you change the inline script in `index.html`, update its hash in `staticwebapp.config.json`.
 
-## Ideas for later
+## Recommendations
 
-- Host fonts locally instead of Google
-- Separate URLs per language, for search engines
-- Client results or a real demo recording
-- Cookie-free analytics
+- **Proof:** add client results or a real demo recording
+- **Search:** give each language its own URL
+- **Analytics:** use a cookie-free tool
