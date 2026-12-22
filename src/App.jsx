@@ -1,45 +1,52 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { MotionConfig, useReducedMotion } from 'motion/react';
 import Lenis from 'lenis';
-import { STRINGS, ROUTES } from './i18n.js';
+import { STRINGS, SECTIONS, CONTACT } from './i18n.js';
 import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
-import Cursor from './components/Cursor.jsx';
-import Home from './pages/Home.jsx';
-import Services from './pages/Services.jsx';
-import Solutions from './pages/Solutions.jsx';
-import Approach from './pages/Approach.jsx';
-import About from './pages/About.jsx';
-import Contact from './pages/Contact.jsx';
+import WhatsAppFab from './components/WhatsAppFab.jsx';
+import PrivacyPolicy from './components/PrivacyPolicy.jsx';
+import Hero from './sections/Hero.jsx';
+import Statement from './sections/Statement.jsx';
+import Demo from './sections/Demo.jsx';
+import Services from './sections/Services.jsx';
+import Sectors from './sections/Sectors.jsx';
+import Security from './sections/Security.jsx';
+import Team from './sections/Team.jsx';
+import Start from './sections/Start.jsx';
 
 export const EASE = [0.22, 1, 0.36, 1];
 const Ctx = createContext(null);
 export const useSite = () => useContext(Ctx);
 
-const PAGES = { '': Home, services: Services, solutions: Solutions, approach: Approach, about: About, contact: Contact };
 const TITLES = { en: 'Wusul | Secure AI systems, Doha', ar: 'وصول | أنظمة ذكاء اصطناعي آمنة، الدوحة' };
+const NAV_OFFSET = 72;
 
-const readHash = () => {
-  const h = location.hash.replace('#', '');
-  return ROUTES.includes(h) ? h : '';
-};
+// Saved choice, else browser language. Keep in step with index.html.
 const readLang = () => {
-  try { return localStorage.getItem('wusul-lang') === 'ar' ? 'ar' : 'en'; } catch { return 'en'; }
+  try { const s = localStorage.getItem('wusul-lang'); if (s === 'ar' || s === 'en') return s; } catch {}
+  const l = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+  return /^ar\b/i.test(l) ? 'ar' : 'en';
 };
+
+export const waLink = (text) => `https://wa.me/${CONTACT.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+export const mailLink = (subject) => `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}`;
 
 export default function App() {
-  const [route, setRoute] = useState(readHash);
   const [lang, setLang] = useState(readLang);
   const [svcTab, setSvcTab] = useState('agents');
-  const [sector, setSector] = useState(null);
+  const [active, setActive] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
   const lenisRef = useRef(null);
+  const keep = useRef(null);
   const reduce = useReducedMotion();
   const t = STRINGS[lang];
 
   // Smooth scrolling (off for reduced motion).
   useEffect(() => {
     if (reduce) return;
-    const lenis = new Lenis({ duration: 1.15, easing: (x) => 1 - Math.pow(1 - x, 4), touchMultiplier: 1.4 });
+    const lenis = new Lenis({ duration: 1.1, easing: (x) => 1 - Math.pow(1 - x, 4), touchMultiplier: 1.4 });
     lenisRef.current = lenis;
     let id;
     const raf = (time) => { lenis.raf(time); id = requestAnimationFrame(raf); };
@@ -47,60 +54,103 @@ export default function App() {
     return () => { cancelAnimationFrame(id); lenis.destroy(); lenisRef.current = null; };
   }, [reduce]);
 
-  useEffect(() => {
-    const onHash = () => setRoute(readHash());
-    addEventListener('hashchange', onHash);
-    return () => removeEventListener('hashchange', onHash);
-  }, []);
+  const scrollToY = (y, immediate) => {
+    if (lenisRef.current) lenisRef.current.scrollTo(y, { immediate, force: true });
+    else scrollTo({ top: y, behavior: immediate || reduce ? 'instant' : 'smooth' });
+  };
+  const scrollToId = (id, { immediate = false } = {}) => {
+    const el = id && document.getElementById(id);
+    const y = el ? el.getBoundingClientRect().top + scrollY - NAV_OFFSET : 0;
+    scrollToY(Math.max(0, y), immediate);
+    try { history.replaceState(null, '', el ? '#' + id : location.pathname + location.search); } catch {}
+  };
+
+  // Keep scroll position when switching language.
+  const toggleLang = () => {
+    let el = document.elementFromPoint(innerWidth / 2, Math.min(innerHeight * 0.35, 320));
+    if (!el?.closest('main')) el = null;
+    keep.current = el ? { el, top: el.getBoundingClientRect().top } : null;
+    setLang((l) => (l === 'en' ? 'ar' : 'en'));
+  };
 
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.lang = lang;
     root.dir = t.dir;
-    document.title = (route ? t.nav[route] + ' | ' : '') + TITLES[lang];
+    document.title = TITLES[lang];
     try { localStorage.setItem('wusul-lang', lang); } catch {}
-  }, [lang, route, t]);
+    const k = keep.current;
+    keep.current = null;
+    if (!k) return;
+    let expected = null;
+    const settle = () => {
+      if (!k.el.isConnected) return;
+      if (expected !== null && Math.abs(scrollY - expected) > 2) return; // visitor has scrolled
+      const delta = k.el.getBoundingClientRect().top - k.top;
+      if (Math.abs(delta) > 1) {
+        const y = scrollY + delta;
+        scrollTo(0, y);
+        lenisRef.current?.scrollTo(y, { immediate: true, force: true });
+      }
+      expected = scrollY;
+    };
+    settle();
+    // Settle again once the new fonts load.
+    document.fonts?.ready.then(() => requestAnimationFrame(settle));
+    setTimeout(settle, 350);
+  }, [lang]);
 
-  const go = (r) => {
-    if (r === route) { scrollTop(false); return; }
-    location.hash = r ? r : '';
-    if (!r) history.replaceState(null, '', location.pathname + location.search);
-    setRoute(r);
-  };
-  const scrollTop = (instant = true) => {
-    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: instant });
-    else scrollTo({ top: 0, behavior: instant ? 'instant' : 'smooth' });
-  };
-  const scrollToEl = (el) => {
-    if (!el) return;
-    if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -80 });
-    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-  };
-  const toggleLang = () => setLang((l) => (l === 'en' ? 'ar' : 'en'));
+  // Highlight the section on screen in the nav.
+  useEffect(() => {
+    const els = SECTIONS.map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    els.forEach((e) => io.observe(e));
+    const top = () => { if (scrollY < innerHeight * 0.5) setActive(null); };
+    addEventListener('scroll', top, { passive: true });
+    return () => { io.disconnect(); removeEventListener('scroll', top); };
+  }, []);
 
-  const Page = PAGES[route];
-  const site = { t, lang, route, go, toggleLang, svcTab, setSvcTab, sector, setSector, scrollToEl, lenis: lenisRef };
+  // Open a linked section or the privacy policy on arrival.
+  useEffect(() => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h === 'privacy-policy') setPolicyOpen(true);
+    else if (SECTIONS.includes(h)) setTimeout(() => scrollToId(h, { immediate: true }), 120);
+  }, []);
+
+  // Pause smooth scrolling behind the menu and the policy.
+  useEffect(() => {
+    const l = lenisRef.current;
+    if (!l) return;
+    if (menuOpen || policyOpen) l.stop(); else l.start();
+  }, [menuOpen, policyOpen]);
+
+  const openPolicy = () => { setMenuOpen(false); setPolicyOpen(true); };
+
+  const site = {
+    t, lang, toggleLang, svcTab, setSvcTab, active, scrollToId, lenis: lenisRef,
+    menuOpen, setMenuOpen, policyOpen, openPolicy, closePolicy: () => setPolicyOpen(false),
+  };
 
   return (
     <Ctx.Provider value={site}>
-      <MotionConfig reducedMotion="user" transition={{ ease: EASE, duration: 0.9 }}>
+      <MotionConfig reducedMotion="user" transition={{ ease: EASE, duration: 0.7 }}>
         <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>{t.nav.skip}</a>
         <Nav />
-        <Cursor />
-        <AnimatePresence mode="wait" onExitComplete={() => scrollTop(true)}>
-          <motion.main
-            id="main"
-            tabIndex={-1}
-            key={route + lang}
-            style={{ outline: 'none' }}
-            initial={{ opacity: 0, y: reduce ? 0 : 40, filter: reduce ? 'none' : 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.9, ease: EASE }, transitionEnd: { filter: 'none' } }}
-            exit={{ opacity: 0, y: reduce ? 0 : -24, scale: reduce ? 1 : 0.985, transition: { duration: 0.45, ease: [0.65, 0, 0.35, 1] } }}
-          >
-            <Page />
-            <Footer />
-          </motion.main>
-        </AnimatePresence>
+        <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
+          <Hero />
+          <Statement />
+          <Demo />
+          <Services />
+          <Sectors />
+          <Security />
+          <Team />
+          <Start />
+        </main>
+        <Footer />
+        <WhatsAppFab />
+        <PrivacyPolicy />
       </MotionConfig>
     </Ctx.Provider>
   );

@@ -1,13 +1,9 @@
 import { useSite } from '../App.jsx';
-import { Reveal } from './ui.jsx';
+import { Cta, Reveal } from './ui.jsx';
 
 export default function Footer() {
-  const { t, go, toggleLang, lenis } = useSite();
-  const nav = (r) => (e) => { e.preventDefault(); go(r); };
-  const top = (e) => {
-    e.preventDefault();
-    if (lenis.current) lenis.current.scrollTo(0, { duration: 1.6 }); else scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const { t, scrollToId, toggleLang, openPolicy } = useSite();
+  const go = (id) => (e) => { e.preventDefault(); scrollToId(id); };
   return (
     <footer className="footer">
       <div className="wrap">
@@ -15,17 +11,21 @@ export default function Footer() {
           <div>
             <p className="display h-s" style={{ maxWidth: '18em' }}>{t.footer.tagline}</p>
             <p className="note" style={{ marginTop: 16 }}>{t.footer.city}</p>
+            <div style={{ marginTop: 28 }}><Cta /></div>
           </div>
           <ul>
-            {['services', 'solutions', 'approach'].map((r) => <li key={r}><a href={'#' + r} onClick={nav(r)}>{t.nav[r]}</a></li>)}
+            {['demo', 'services', 'sectors'].map((r) => <li key={r}><a href={'#' + r} onClick={go(r)}>{t.nav[r]}</a></li>)}
           </ul>
           <ul>
-            {['about', 'contact'].map((r) => <li key={r}><a href={'#' + r} onClick={nav(r)}>{t.nav[r]}</a></li>)}
-            <li><a href="#" onClick={(e) => { e.preventDefault(); toggleLang(); }} lang={t.dir === 'rtl' ? 'en' : 'ar'}>{t.nav.lang}</a></li>
-            <li><a href="#" onClick={top}>{t.footer.top}</a></li>
+            {['security', 'team', 'start'].map((r) => <li key={r}><a href={'#' + r} onClick={go(r)}>{t.nav[r]}</a></li>)}
+          </ul>
+          <ul>
+            <li><a href="#privacy-policy" onClick={(e) => { e.preventDefault(); openPolicy(); }}>{t.footer.privacy}</a></li>
+            <li><button className="foot-btn" onClick={toggleLang} lang={t.dir === 'rtl' ? 'en' : 'ar'}>{t.nav.lang}</button></li>
+            <li><a href="#" onClick={go('')}>{t.footer.top}</a></li>
           </ul>
         </div>
-        <Reveal className="foot-word" y={60} aria-hidden="true">
+        <Reveal className="foot-word" y={40} aria-hidden="true">
           <span>wusul</span><span style={{ fontFamily: "'IBM Plex Sans Arabic', sans-serif" }}>وصول</span>
         </Reveal>
         <div className="foot-bot">
