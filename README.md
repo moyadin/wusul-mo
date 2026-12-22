@@ -28,17 +28,6 @@
 - [ ] **Privacy policy:** get a legal review, then remove the draft label and set the date
 - [ ] **Security headers:** choose a host that supports them (GitHub Pages doesn't)
 
-## Where to edit
-
-| What | Where |
-|---|---|
-| All text, contact details, roles | `src/i18n.js` (same keys in both languages) |
-| Headshots | `public/team/`, then `TEAM` in `src/i18n.js` |
-| Fonts | `index.html` and `src/styles.css` |
-| Security headers (Azure) | `staticwebapp.config.json` |
-
-If you change the inline script in `index.html`, update its hash in `staticwebapp.config.json`.
-
 ## Recommendations
 
 - **Proof:** add client results or a real demo recording
