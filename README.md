@@ -10,14 +10,18 @@ Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
 
 ## Changes from v1
 
-- One page instead of six; repeated text removed
-- New headline, revised copy in both languages
-- Demo plays by itself and shows a full sale
-- Contact form replaced by WhatsApp and email buttons
-- Added team, privacy and security, and privacy policy
-- "Book a discovery call" across the page
-- Language switch keeps your place; Arabic browsers start in Arabic
-- Custom cursor removed
+- Single page instead of six
+- Text revised in both languages; redundant text removed
+- Arabic headlines lighter (same font, Amiri)
+- FAQ removed; precise version still to do
+- Custom pointer removed
+- Team section added (photos and roles pending)
+- WhatsApp and email buttons instead of the form
+- Demo plays by itself, no long scroll
+- Demo shows a complete sale, no handover to a human
+- More "Book a discovery call" buttons
+- Privacy policy (draft) and privacy commitments added
+- Language switches without a refresh; Arabic browsers start in Arabic
 - `node_modules` no longer committed
 
 ## Before launch and notes
@@ -27,6 +31,7 @@ Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
 - [ ] Team roles, both languages: `team.members` in `src/i18n.js`
 - [ ] Confirm all 6 security commitments are true: `security.items` in `src/i18n.js`
 - [ ] Legal review of the privacy policy, then remove the draft line and set the date: `privacy` in `src/i18n.js`
+- [ ] FAQ with precise answers: pilot length, who owns what we build
 - [ ] Gulf Arabic proofread
 - [ ] Security headers: `staticwebapp.config.json` works on Azure only; GitHub Pages can't set them
 
