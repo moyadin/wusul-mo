@@ -1,13 +1,5 @@
 # Wusul website
 
-Single-page site, English and Arabic (RTL). React 19, Vite, Motion, Lenis.
-
-    npm install
-    npm run dev
-    npm run build    # output in dist/
-
-Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
-
 ## Changes from v1
 
 - Single page instead of six
