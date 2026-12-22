@@ -1,4 +1,4 @@
-# Wusul website
+# wusul.qa
 
 ## Changes from v1
 
