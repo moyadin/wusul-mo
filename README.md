@@ -8,16 +8,6 @@ Single-page site, English and Arabic (RTL). React 19, Vite, Motion, Lenis.
 
 Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
 
-## Before launch
-
-- [ ] WhatsApp number and email: `CONTACT` in `src/i18n.js`
-- [ ] Headshots: `public/team/`, then `TEAM` in `src/i18n.js`
-- [ ] Team roles, both languages: `team.members` in `src/i18n.js`
-- [ ] Confirm all 6 security commitments are true: `security.items` in `src/i18n.js`
-- [ ] Legal review of the privacy policy, then remove the draft line and set the date: `privacy` in `src/i18n.js`
-- [ ] Gulf Arabic proofread
-- [ ] Security headers (see Notes)
-
 ## Changes from v1
 
 - One page instead of six; repeated text removed
@@ -30,11 +20,18 @@ Pushing to `main` deploys to GitHub Pages (`wusul.qa`).
 - Custom cursor removed
 - `node_modules` no longer committed
 
-## Notes
+## Before launch and notes
+
+- [ ] WhatsApp number and email: `CONTACT` in `src/i18n.js`
+- [ ] Headshots: `public/team/`, then `TEAM` in `src/i18n.js`
+- [ ] Team roles, both languages: `team.members` in `src/i18n.js`
+- [ ] Confirm all 6 security commitments are true: `security.items` in `src/i18n.js`
+- [ ] Legal review of the privacy policy, then remove the draft line and set the date: `privacy` in `src/i18n.js`
+- [ ] Gulf Arabic proofread
+- [ ] Security headers: `staticwebapp.config.json` works on Azure only; GitHub Pages can't set them
 
 - All copy is in `src/i18n.js`. Keep the same keys in both languages.
 - No form, no tracking. Only the language choice is stored, in the browser.
-- `staticwebapp.config.json` sets security headers on Azure only. GitHub Pages ignores it and can't set custom headers.
 - If you edit the inline script in `index.html`, update its hash in `staticwebapp.config.json`.
 
 ## Ideas for later
